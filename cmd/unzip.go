@@ -11,6 +11,10 @@ import (
 	"github.com/alexhokl/jmdict-to-json/internal/storage"
 )
 
+// maxDecompressedSize caps the decompressed XML to guard against
+// decompression bombs; JMdict is far smaller than this.
+const maxDecompressedSize = 2 << 30 // 2 GiB
+
 type unzipOptions struct {
 	input  string
 	output string
@@ -52,9 +56,14 @@ func (a *app) unzip(cmd *cobra.Command, opts *unzipOptions) error {
 	}
 	defer w.Abort()
 
-	n, err := io.Copy(w, gz)
-	if err != nil {
+	// Copy at most one byte past the limit so an oversized (or malicious)
+	// archive is detected instead of filling the disk.
+	n, err := io.CopyN(w, gz, maxDecompressedSize+1)
+	if err != nil && err != io.EOF {
 		return fmt.Errorf("decompress %s: %w", opts.input, err)
+	}
+	if n > maxDecompressedSize {
+		return fmt.Errorf("decompress %s: output exceeds %d bytes", opts.input, int64(maxDecompressedSize))
 	}
 	if err := w.Commit(); err != nil {
 		return err
