@@ -38,3 +38,6 @@ jmdict.gz
 jmdict.xml
 jmdict.json
 *.jsonl
+
+# Test and benchmark artefacts
+benchmarks/
