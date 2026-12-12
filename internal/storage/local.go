@@ -16,7 +16,7 @@ type Local struct{}
 
 // Open opens path for reading.
 func (Local) Open(_ context.Context, path string) (io.ReadCloser, error) {
-	return os.Open(path)
+	return os.Open(filepath.Clean(path))
 }
 
 // Create writes to a temporary file next to path and renames it over path
