@@ -66,7 +66,7 @@ func (w *localWriter) finish() error {
 	if err := w.Close(); err != nil {
 		return err
 	}
-	if err := os.Chmod(w.Name(), 0o644); err != nil {
+	if err := os.Chmod(w.Name(), 0o600); err != nil {
 		return err
 	}
 	if !w.opts.LastModified.IsZero() {
