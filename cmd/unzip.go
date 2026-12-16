@@ -3,6 +3,7 @@ package cmd
 import (
 	"bufio"
 	"compress/gzip"
+	"errors"
 	"fmt"
 	"io"
 
@@ -59,7 +60,7 @@ func (a *app) unzip(cmd *cobra.Command, opts *unzipOptions) error {
 	// Copy at most one byte past the limit so an oversized (or malicious)
 	// archive is detected instead of filling the disk.
 	n, err := io.CopyN(w, gz, maxDecompressedSize+1)
-	if err != nil && err != io.EOF {
+	if err != nil && !errors.Is(err, io.EOF) {
 		return fmt.Errorf("decompress %s: %w", opts.input, err)
 	}
 	if n > maxDecompressedSize {
